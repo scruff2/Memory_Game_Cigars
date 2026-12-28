@@ -570,9 +570,12 @@ black: "data:image/webp;base64,UklGRoqTAABXRUJQVlA4IH6TAAAQowGdASr0AbwCPkkgjkSio
     };
     return (x, y) => { let sum = 0, amp = .5; for (let k = 0; k < 5; k++) { sum += amp * layer(x, y); x = x * 2 + 5.3; y = y * 2 + 1.7; amp /= 2; } return sum / .97; };
   }
+  // Pictures drawn once and reused are kept in ordinary memory: anything held by the graphics chip is
+  // wiped when that resets (sleep, a power change, a driver hiccup), and the smoke would never come back
+  const KEEP = { willReadFrequently: true };
   function painted(w, h, paint) {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d'), d = g.createImageData(w, h);
+    const g = c.getContext('2d', KEEP), d = g.createImageData(w, h);
     paint(d.data); g.putImageData(d, 0, 0);
     return c;
   }
@@ -724,7 +727,7 @@ black: "data:image/webp;base64,UklGRoqTAABXRUJQVlA4IH6TAAAQowGdASr0AbwCPkkgjkSio
   // One card drawn once at 200 x 280, then reused every frame
   function sprite(paint) {
     const c = document.createElement('canvas'); c.width = 200; c.height = 280;
-    const g = c.getContext('2d');
+    const g = c.getContext('2d', KEEP);
     g.beginPath(); g.roundRect(0, 0, 200, 280, 14); g.clip();
     paint(g);
     return c;
