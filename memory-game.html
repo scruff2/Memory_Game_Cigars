@@ -192,7 +192,6 @@
 
 <section class="screen" id="bye" role="dialog" aria-labelledby="byeTitle" hidden>
   <h2 id="byeTitle">Thanks for playing</h2>
-  <p>Your browser won’t let the game close this tab. Press <b>Ctrl + W</b> to close it.</p>
   <button class="big" id="back">Back to the game</button>
 </section>
 
@@ -539,16 +538,11 @@ black: "data:image/webp;base64,UklGRoqTAABXRUJQVlA4IH6TAAAQowGdASr0AbwCPkkgjkSio
     }
   }
 
-  function poof(side) {   // a soft, breathy whump, then a little sizzle
+  function crackle(side) {   // a crisp sizzle and crackle while a pair burns
     if (!soundOn || !audio) return;
     const at = audio.currentTime, out = audio.createGain();
     out.gain.value = 1.7; out.connect(audio.destination);
     setTimeout(() => out.disconnect(), 2500);
-    hiss(at, 1, 'lowpass', .5, (freq, vol, pan) => {
-      freq.setValueAtTime(350, at); freq.exponentialRampToValueAtTime(2000, at + .1); freq.exponentialRampToValueAtTime(180, at + .9);
-      vol.exponentialRampToValueAtTime(.9, at + .07); vol.exponentialRampToValueAtTime(.0001, at + .95);
-      pan.setValueAtTime(side, at);
-    }, out);
     hiss(at, 1.5, 'highpass', .5, (freq, vol, pan) => {
       freq.setValueAtTime(3800, at);
       vol.exponentialRampToValueAtTime(.05, at + .12); vol.exponentialRampToValueAtTime(.0001, at + 1.4);
@@ -655,7 +649,7 @@ black: "data:image/webp;base64,UklGRoqTAABXRUJQVlA4IH6TAAAQowGdASr0AbwCPkkgjkSio
       side += (r.left + r.width / 2) / innerWidth - .5;
     }
     if (still) return;
-    poof(Math.max(-.8, Math.min(.8, side)));
+    crackle(Math.max(-.8, Math.min(.8, side)));
     if (!haze) { $('smoke').hidden = false; hazeLast = now; haze = requestAnimationFrame(drift); }
   }
   function drift(now) {
@@ -681,7 +675,7 @@ black: "data:image/webp;base64,UklGRoqTAABXRUJQVlA4IH6TAAAQowGdASr0AbwCPkkgjkSio
         turn: rand(0, 6.3), spin: rand(-.7, .7), sway: rand(0, 6.3), art: PUFFS[Math.floor(rand(0, PUFFS.length))] });
       for (; f.smoke < k * 22; f.smoke++)
         puff(f.x + rand(.1, .9) * f.w, line + rand(-.06, .06) * f.h, rand(-.12, .12) * f.w, -rand(.35, .9) * f.h, rand(.3, .5) * f.w, rand(1, 1.9), rand(.35, .6));
-      if (!f.burst && k > .45) {   // the poof itself
+      if (!f.burst && k > .45) {   // the big puff
         f.burst = true;
         for (let i = 0; i < 16; i++) {
           const a = i / 16 * 6.283 + rand(-.2, .2), v = rand(.7, 1.7) * f.w;
@@ -874,7 +868,7 @@ black: "data:image/webp;base64,UklGRoqTAABXRUJQVlA4IH6TAAAQowGdASr0AbwCPkkgjkSio
   $('replay').addEventListener('click', () => { goFull(); newGame(); });
   $('again').addEventListener('click', showStart);
   $('change').addEventListener('click', showStart);
-  // Browsers only let a page close its own tab if the tab was opened straight to it; otherwise say how
+  // Browsers only let a page close its own tab if the tab was opened straight to it; otherwise say goodbye
   $('exit').addEventListener('click', () => {
     stopParty();
     window.close();
